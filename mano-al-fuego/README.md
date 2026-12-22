@@ -17,7 +17,7 @@ y cuánto te atreves a jurarlo. No comparte código con el resto del repositorio
 
 ## Sitio y base de datos
 
-El sitio corre en Vercel con `mano-al-fuego` como carpeta raíz. `api/partida.js` guarda cada partida en
+El sitio corre en Vercel (<https://mano-al-fuego.vercel.app>) con `mano-al-fuego` como carpeta raíz. `api/partida.js` guarda cada partida en
 Supabase y devuelve la comparación con los demás. Para conectar la base:
 
 1. Crea un proyecto en Supabase y ejecuta `supabase/esquema.sql` en su SQL Editor.
