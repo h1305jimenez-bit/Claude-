@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Mano al fuego</title>
-<meta name="claude:search" content="Mano al fuego es un juego diario de verdadero o falso en español. El jugador lee siete afirmaciones y decide en 15 segundos si cada una es verdad o mentira y cuánta certeza arriesga. Una mano se acerca a una llama sobre fondo rojo y se quema si falla. Trivia diaria con racha, perfil y resultado para compartir, al estilo de Wordle o Krillion.">
+<meta name="claude:search" content="Mano al fuego es un juego diario de verdadero o falso en español. El jugador lee siete afirmaciones y decide en 15 segundos si cada una es verdad o mentira y cuánta certeza arriesga. Una mano se acerca a una llama sobre fondo rojo y se quema si falla. Trivia diaria con racha, archivo de días anteriores, perfil y resultado para compartir, al estilo de Wordle o Krillion.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Siete afirmaciones al día. ¿Por cuáles pondrías la mano en el fuego?">
 <!-- Dirección que va en el resultado compartido. Vacía = la de esta misma página. -->
@@ -28,7 +28,7 @@ button:focus-visible{outline:4px solid var(--tinta);outline-offset:2px}
 #escena{flex:99 1 180px;min-height:170px;max-height:380px;position:relative;overflow:hidden}
 #escena svg{position:absolute;inset:0;width:100%;height:100%}
 #mano{transition:transform .55s cubic-bezier(.3,1.4,.5,1);transform:translateY(calc(var(--calor,0)*24px))}
-#llama{transform-origin:200px 268px;transition:transform .4s;transform:scale(calc(.86 + var(--calor,0)*.09))}
+#llama{transform-origin:200px 268px;transition:transform .4s;transform:scale(calc(.8 + var(--calor,0)*.08 + var(--fuerza,0)*.3))}
 #llama g{transform-origin:200px 268px;animation:baila 1s ease-in-out infinite alternate}
 @keyframes baila{from{transform:skewX(-3deg) scaleY(.97)}to{transform:skewX(3deg) scaleY(1.04)}}
 .piel{stroke:var(--crema);transition:stroke .2s}.relleno{fill:var(--crema)}
@@ -56,11 +56,14 @@ h2{font-size:clamp(25px,6.4vw,36px);line-height:1.1;margin:0;text-align:center;t
 .niveles li{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;border-radius:12px;padding:9px 14px;font-weight:700}
 .niveles .num{font-size:21px}
 #reto{background:var(--tinta);color:var(--crema);border-radius:12px;padding:12px 14px;font-weight:700}
+#saludo{background:#ffe0a0;border-radius:12px;padding:12px 14px;font-weight:700}
 #cifra{text-align:center}#cifra .num{font-size:clamp(80px,24vw,130px);line-height:.9;display:block}
 .fila{display:flex;flex-wrap:wrap;gap:10px}.fila>*{flex:1 1 180px}
 .dato{background:#ffe0a0;border-radius:14px;padding:12px 14px}.dato .num{font-size:30px;line-height:1.1;display:block}
 .medidor{display:grid;grid-template-columns:8.2em 1fr 7.4em;gap:10px;align-items:center;font-size:15px;margin-top:8px}
 .medidor div{height:16px;border-radius:9px;background:#efd6ab;overflow:hidden}.medidor i{display:block;height:100%;background:var(--rojo)}
+.pista{height:22px;border-radius:12px;background:#efd6ab;overflow:hidden;margin-bottom:6px}.pista i{display:block;height:100%;border-radius:12px;background:linear-gradient(90deg,var(--sol),var(--rojo));transition:width .8s}
+#avance{font-weight:700}#archivo .fila{margin-top:8px}#archivo button{flex:1 1 130px;background:#ffe0a0}#archivo small{display:block;font:700 14px Figtree,sans-serif;margin-top:3px}
 h3{font:700 18px Figtree,sans-serif;margin:8px 0 0}
 #repaso{margin:0;padding:0;list-style:none}#repaso li{padding:11px 0;border-top:2px solid #efd6ab}
 #repaso .linea{display:flex;gap:14px;justify-content:space-between;font-weight:700}#repaso .num{flex:none;font-size:20px;white-space:nowrap}
@@ -104,6 +107,7 @@ h3{font:700 18px Figtree,sans-serif;margin:8px 0 0}
     <div class="ancho">
       <div id="inicio" hidden>
         <p id="reto" hidden></p>
+        <p id="saludo" hidden></p>
         <p>Siete afirmaciones, 15 segundos cada una. Decide si es verdad o mentira y cuánto te atreves a jurarlo.</p>
         <ul class="niveles" id="tabla"></ul>
         <button id="jugar">Jugar</button>
@@ -115,12 +119,16 @@ h3{font:700 18px Figtree,sans-serif;margin:8px 0 0}
       </div>
       <div id="final" hidden>
         <p id="duelo" hidden></p>
+        <div id="meta"><div class="pista"><i></i></div><p id="meta-t"></p></div>
+        <button id="volver" hidden>Volver al reto de hoy</button>
         <button id="compartir">Copiar resultado y retar</button>
         <textarea id="copia" rows="5" readonly hidden aria-label="Resultado para copiar"></textarea>
         <div class="fila"><div class="dato"><span class="num" id="racha"></span><span id="racha-t"></span></div>
         <div class="dato"><span class="num" id="cuenta"></span>para el próximo reto</div></div>
+        <p id="avance"></p>
         <div><h3>Lo que vale tu palabra</h3><div id="medidores"></div></div>
-        <div><h3>Repaso de hoy</h3><ol id="repaso"></ol></div>
+        <div id="archivo"><h3>¿Otra ronda? Días anteriores</h3><div class="fila"></div></div>
+        <div><h3>Repaso</h3><ol id="repaso"></ol></div>
       </div>
     </div>
   </div>

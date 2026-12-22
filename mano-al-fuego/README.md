@@ -7,7 +7,7 @@ y cuánto te atreves a jurarlo. No comparte código con el resto del repositorio
 - **Pruebas:** `node --test mano-al-fuego/reglas.test.js` desde la raíz del repositorio.
 - **Publicar:** sube `index.html`, `retos.js`, `reglas.js` y `pantalla.js` a cualquier hosting estático y
   pon la dirección final en la etiqueta `enlace-juego` de `index.html`.
-- **Añadir días:** agrega bloques al final de `retos.js`. Al agotarse, los retos vuelven a empezar.
+- **Añadir días:** agrega bloques al final de `retos.js`, y su avance en `AVANCES`. Al agotarse, los retos vuelven a empezar.
 
 ## Reglas
 

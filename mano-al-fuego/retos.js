@@ -92,4 +92,17 @@ const RETOS = [
     ["Cervantes y Shakespeare murieron exactamente el mismo día.", false, "España e Inglaterra usaban calendarios distintos. Hubo unos diez días de diferencia."],
   ],
 ];
-if (typeof module !== "undefined") module.exports = { RETOS };
+// Avance de cada reto, en el mismo orden: despierta curiosidad sin decir qué se afirma.
+const AVANCES = [
+  "pulpos, vikingos y la Mona Lisa",
+  "Cleopatra, Darth Vader y el planeta más caliente",
+  "Einstein, unicornios y Nintendo",
+  "pizza hawaiana, sushi y Sherlock Holmes",
+  "camellos, Coca-Cola y la guillotina",
+  "jirafas, YouTube y Pelé",
+  "wombats, chiles y cumpleaños",
+  "avestruces, astronautas y Frankenstein",
+  "peces dorados, Fanta y tiburones",
+  "Napoleón, inodoros y Marie Curie",
+];
+if (typeof module !== "undefined") module.exports = { RETOS, AVANCES };

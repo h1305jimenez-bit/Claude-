@@ -46,10 +46,11 @@ function perfil({ puntos, aciertos, quemadas, fuegos }) {
   return ["Sangre fría", "Te arriesgaste solo cuando tocaba."];
 }
 
-function textoParaCompartir(dia, res, enlace) {
+// Incluye una afirmación sin responder: quien recibe el mensaje ya está jugando antes de entrar.
+function textoParaCompartir(dia, res, enlace, afirmacion, racha = 1) {
   const icono = (j) =>
     j.estado === "tiempo" ? "⏱️" : j.nivel === 3 ? (j.estado === "bien" ? "🔥" : "💀") : j.estado === "bien" ? "✅" : "❌";
-  return `Mano al fuego, día ${dia}\n${res.jugadas.map(icono).join("")}\n${res.puntos} puntos: ${perfil(res)[0]}\n¿Me superas? ${enlace}#${codificarReto(dia, res.puntos)}`;
+  return `Mano al fuego, día ${dia}\n${res.jugadas.map(icono).join("")}\n${res.puntos} puntos: ${perfil(res)[0]}${racha > 1 ? `\nRacha: ${racha} días` : ""}\n\n¿Verdad o mentira? «${afirmacion.replace(/\.$/, "")}»\n¿Pondrías la mano en el fuego? ${enlace}#${codificarReto(dia, res.puntos)}`;
 }
 
 // «reto-3-520» o «reto-3-m140» si los puntos son negativos.
@@ -61,6 +62,16 @@ function leerReto(hash) {
   return puntos > 700 || puntos < -1400 ? null : { dia: +m[1], puntos };
 }
 
+// La racha sigue viva si jugaste hoy o ayer.
+const rachaViva = (h, hoy) => (h.ultimo >= hoy - 1 ? h.racha || 0 : 0);
+
+// Días pasados que se pueden jugar, del más reciente al más antiguo y sin repetir contenido.
+// Se deja fuera el de hoy y, cuando el contenido da la vuelta, los que aún están por venir.
+function diasDeArchivo(hoy, total) {
+  const n = Math.min(hoy - 1, total - 1);
+  return Array.from({ length: n }, (_, i) => hoy - 1 - i);
+}
+
 function sumarAlHistorial(h, dia, res) {
   if (h.ultimo === dia) return h;
   const niveles = structuredClone(h.niveles || { 1: [0, 0], 2: [0, 0], 3: [0, 0] });
@@ -69,4 +80,4 @@ function sumarAlHistorial(h, dia, res) {
 }
 
 if (typeof module !== "undefined")
-  module.exports = { NIVELES, numeroDeDia, calificar, resumir, perfil, textoParaCompartir, codificarReto, leerReto, sumarAlHistorial };
+  module.exports = { NIVELES, numeroDeDia, calificar, resumir, perfil, textoParaCompartir, codificarReto, leerReto, sumarAlHistorial, rachaViva, diasDeArchivo };

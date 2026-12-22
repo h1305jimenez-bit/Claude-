@@ -1,9 +1,10 @@
 const test = require("node:test");
 const eq = require("node:assert").strict;
 const R = require("./reglas.js");
-const { RETOS } = require("./retos.js");
+const { RETOS, AVANCES } = require("./retos.js");
 
 test("cada reto tiene 7 afirmaciones completas y sin repetir", () => {
+  eq.equal(AVANCES.length, RETOS.length);
   for (const r of RETOS) {
     eq.equal(r.length, 7);
     for (const [t, v, p] of r) eq.ok(t && typeof v === "boolean" && p);
@@ -49,4 +50,21 @@ test("racha y certeza acumulada", () => {
   h = R.sumarAlHistorial(h, 5, res);
   eq.equal(h.racha, 2);
   eq.equal(R.sumarAlHistorial(h, 7, res).racha, 1);
+});
+test("la racha se pierde si pasa un día entero sin jugar", () => {
+  eq.deepEqual([5, 6, 7].map((hoy) => R.rachaViva({ ultimo: 5, racha: 4 }, hoy)), [4, 4, 0]);
+  eq.equal(R.rachaViva({}, 3), 0);
+});
+test("el archivo no incluye hoy ni repite contenido", () => {
+  eq.deepEqual(R.diasDeArchivo(1, 10), []);
+  eq.deepEqual(R.diasDeArchivo(3, 10), [2, 1]);
+  for (const hoy of [10, 11, 25]) {
+    const d = [hoy, ...R.diasDeArchivo(hoy, 10)].map((x) => (x - 1) % 10);
+    eq.equal(new Set(d).size, d.length);
+  }
+});
+test("el mensaje invita a jugar sin revelar la respuesta", () => {
+  const t = R.textoParaCompartir(2, R.resumir([1, 1, 1, 1, 1, 1, 1], RETOS[1]), "https://x/", RETOS[1][3][0], 3);
+  eq.ok(t.includes("¿Verdad o mentira? «Cleopatra") && t.includes("Racha: 3 días") && t.includes("https://x/#reto-2-"));
+  eq.ok(!t.includes(RETOS[1][3][2]));
 });
