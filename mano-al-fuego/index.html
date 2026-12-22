@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mano al fuego</title>
+<meta name="claude:search" content="Mano al fuego es un juego diario de verdadero o falso en español. El jugador lee siete afirmaciones y decide en 15 segundos si cada una es verdad o mentira y cuánta certeza arriesga. Una mano se acerca a una llama sobre fondo rojo y se quema si falla. Trivia diaria con racha, perfil y resultado para compartir, al estilo de Wordle o Krillion.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Siete afirmaciones al día. ¿Por cuáles pondrías la mano en el fuego?">
+<!-- Dirección que va en el resultado compartido. Vacía = la de esta misma página. -->
+<meta name="enlace-juego" content="https://claude.ai/artifact/165krLnnjHD14qq5sQDLUv">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700&family=Lilita+One&display=swap">
+<style>
+:root{color-scheme:light;--rojo:#cf2a10;--hondo:#8f1607;--crema:#fff2d8;--tinta:#3b0a08;--sol:#ffc31f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--rojo);color:var(--crema);font:500 17px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num,button{font-family:"Lilita One",Figtree,sans-serif;font-weight:400}
+p{margin:0}[hidden]{display:none!important}
+button{font-size:20px;line-height:1.1;border:0;border-radius:14px;min-height:52px;padding:10px 16px;cursor:pointer;color:var(--tinta);background:var(--sol);touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--tinta);outline-offset:2px}
+#app{min-height:100%;display:flex;flex-direction:column}
+.ancho{width:100%;max-width:640px;margin-inline:auto;padding-inline:18px}
+#barra{display:flex;align-items:center;gap:14px;padding-top:12px}
+#puntos-dia{display:flex;gap:6px;flex:1}
+#puntos-dia i{flex:1;height:10px;border-radius:9px;background:var(--hondo)}
+#puntos-dia .ahora{background:var(--crema)}#puntos-dia .bien{background:var(--sol)}#puntos-dia .mal,#puntos-dia .tiempo{background:var(--tinta)}
+#total{font-size:26px;min-width:3ch;text-align:right}
+#escena{flex:99 1 180px;min-height:170px;max-height:380px;position:relative;overflow:hidden}
+#escena svg{position:absolute;inset:0;width:100%;height:100%}
+#mano{transition:transform .55s cubic-bezier(.3,1.4,.5,1);transform:translateY(calc(var(--calor,0)*24px))}
+#llama{transform-origin:200px 268px;transition:transform .4s;transform:scale(calc(.86 + var(--calor,0)*.09))}
+#llama g{transform-origin:200px 268px;animation:baila 1s ease-in-out infinite alternate}
+@keyframes baila{from{transform:skewX(-3deg) scaleY(.97)}to{transform:skewX(3deg) scaleY(1.04)}}
+.piel{stroke:var(--crema);transition:stroke .2s}.relleno{fill:var(--crema)}
+.quemada .piel{stroke:#ff5436}
+#humo{opacity:0}.quemada #humo{opacity:1;animation:sube 1.6s ease-out infinite}
+@keyframes sube{from{transform:translateY(20px);opacity:.9}to{transform:translateY(-40px);opacity:0}}
+.quemada #mano{animation:tiembla .12s linear 6}
+@keyframes tiembla{50%{translate:7px 0}}
+#boca-mala{display:none}.quemada #boca-mala{display:block}.quemada #boca{display:none}
+h1{font-size:clamp(44px,12vw,68px);line-height:.95;margin:0 0 10px;text-align:center}
+h2{font-size:clamp(25px,6.4vw,36px);line-height:1.1;margin:0;text-align:center;text-wrap:balance}
+#frase{min-height:112px;display:grid;place-content:center;padding-block:8px 14px}
+#panel{flex:1 0 auto;background:var(--crema);color:var(--tinta);padding-block:0 max(18px,env(safe-area-inset-bottom))}
+#reloj{height:10px;background:#efd6ab;overflow:hidden}#reloj i{display:block;height:100%;width:100%;background:var(--sol);transform-origin:left}#reloj.poco i{background:var(--rojo)}
+#opciones{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;padding-top:12px}
+#opciones b{font:400 24px "Lilita One",sans-serif;text-align:center}
+#opciones button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:60px;padding:8px}
+#opciones small{font:700 14px Figtree,sans-serif}
+.n1{background:#ffe0a0}.n2{background:var(--sol)}.n3{background:var(--rojo);color:#fff}
+#opciones button:hover{filter:brightness(1.05)}#opciones button:disabled{opacity:.3;cursor:default}#opciones .elegida:disabled{opacity:1;outline:4px solid var(--tinta)}
+#revela,#inicio,#final{padding-top:18px;display:grid;gap:14px}
+#revela{align-content:center;min-height:266px}
+#veredicto{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:34px;line-height:1}
+.niveles{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.niveles li{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;border-radius:12px;padding:9px 14px;font-weight:700}
+.niveles .num{font-size:21px}
+#reto{background:var(--tinta);color:var(--crema);border-radius:12px;padding:12px 14px;font-weight:700}
+#cifra{text-align:center}#cifra .num{font-size:clamp(80px,24vw,130px);line-height:.9;display:block}
+.fila{display:flex;flex-wrap:wrap;gap:10px}.fila>*{flex:1 1 180px}
+.dato{background:#ffe0a0;border-radius:14px;padding:12px 14px}.dato .num{font-size:30px;line-height:1.1;display:block}
+.medidor{display:grid;grid-template-columns:8.2em 1fr 7.4em;gap:10px;align-items:center;font-size:15px;margin-top:8px}
+.medidor div{height:16px;border-radius:9px;background:#efd6ab;overflow:hidden}.medidor i{display:block;height:100%;background:var(--rojo)}
+h3{font:700 18px Figtree,sans-serif;margin:8px 0 0}
+#repaso{margin:0;padding:0;list-style:none}#repaso li{padding:11px 0;border-top:2px solid #efd6ab}
+#repaso .linea{display:flex;gap:14px;justify-content:space-between;font-weight:700}#repaso .num{flex:none;font-size:20px;white-space:nowrap}
+#copia{width:100%;font:16px/1.4 Figtree,sans-serif;padding:10px;border:2px solid var(--tinta);border-radius:12px;background:#fff;color:var(--tinta)}
+@media(max-height:700px){#escena{min-height:90px;flex-basis:90px}#frase{min-height:84px}#inicio{gap:10px;padding-top:12px}}
+.en-final #escena{flex:0 0 230px}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="barra" class="ancho" hidden><div id="puntos-dia" role="img"></div><div id="total" class="num"></div></div>
+  <div id="escena" aria-hidden="true">
+    <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax meet">
+      <path d="M152 300v-24q0-10 48-10t48 10v24z" fill="#fff2d8" stroke="#3b0a08" stroke-width="5"/>
+      <path d="M222 268v14q0 9 7 9t7-9v-13" fill="#efd6ab"/>
+      <g id="llama"><g>
+        <path d="M200 128c10 34 54 50 54 94 0 30-24 48-54 48s-54-18-54-48c0-24 16-34 24-52 6 10 8 16 9 24 14-16 22-36 21-66z" fill="#ffc31f" stroke="#3b0a08" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M202 192c6 18 26 24 26 46 0 17-12 27-28 27s-28-10-28-26c0-18 22-24 30-47z" fill="#fff2d8"/>
+        <circle cx="189" cy="234" r="5" fill="#3b0a08"/><circle cx="212" cy="234" r="5" fill="#3b0a08"/>
+        <path id="boca" d="M192 246q8 8 17 0" fill="none" stroke="#3b0a08" stroke-width="4" stroke-linecap="round"/>
+        <path id="boca-mala" d="M190 244h21q-2 14-10 14t-11-14z" fill="#3b0a08"/>
+      </g></g>
+      <g id="mano">
+        <g fill="none" stroke-linecap="round">
+          <g stroke="#3b0a08" stroke-width="29"><path d="M168 62L146 86M178 66V112M193 70V122M208 70V120M223 66V108"/></g>
+          <path d="M165 22h70v36q0 26-35 26t-35-26z" fill="#3b0a08" stroke="#3b0a08" stroke-width="10"/>
+          <g class="piel" stroke-width="19"><path d="M168 62L146 86M178 66V112M193 70V122M208 70V120M223 66V108"/></g>
+          <path class="relleno" d="M165 22h70v36q0 26-35 26t-35-26z"/>
+          <path d="M185.500 86V110M200.500 88V118M215.500 88V112" stroke="#3b0a08" stroke-width="3"/>
+        </g>
+        <path d="M150-120h100V22H150z" fill="#8f1607" stroke="#3b0a08" stroke-width="5"/>
+        <rect x="143" y="8" width="114" height="24" rx="8" fill="#ffc31f" stroke="#3b0a08" stroke-width="5"/>
+      </g>
+      <g id="humo" fill="none" stroke="#3b0a08" stroke-width="7" stroke-linecap="round"><path d="M122 120q-14-14 0-28t0-28M278 128q14-14 0-28t0-28"/></g>
+    </svg>
+  </div>
+  <div id="frase" class="ancho" aria-live="polite"></div>
+  <div id="panel">
+    <div id="reloj" hidden><i></i></div>
+    <div class="ancho">
+      <div id="inicio" hidden>
+        <p id="reto" hidden></p>
+        <p>Siete afirmaciones, 15 segundos cada una. Decide si es verdad o mentira y cuánto te atreves a jurarlo.</p>
+        <ul class="niveles" id="tabla"></ul>
+        <button id="jugar">Jugar</button>
+      </div>
+      <div id="opciones" hidden></div>
+      <div id="revela" hidden>
+        <div id="veredicto" class="num"><span></span><span></span></div>
+        <p id="porque"></p><button id="siguiente"></button>
+      </div>
+      <div id="final" hidden>
+        <p id="duelo" hidden></p>
+        <button id="compartir">Copiar resultado y retar</button>
+        <textarea id="copia" rows="5" readonly hidden aria-label="Resultado para copiar"></textarea>
+        <div class="fila"><div class="dato"><span class="num" id="racha"></span><span id="racha-t"></span></div>
+        <div class="dato"><span class="num" id="cuenta"></span>para el próximo reto</div></div>
+        <div><h3>Lo que vale tu palabra</h3><div id="medidores"></div></div>
+        <div><h3>Repaso de hoy</h3><ol id="repaso"></ol></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="retos.js"></script>
+<script src="reglas.js"></script>
+<script src="pantalla.js"></script>
+</body>
+</html>
