@@ -47,10 +47,10 @@ function perfil({ puntos, aciertos, quemadas, fuegos }) {
 }
 
 // Incluye una afirmación sin responder: quien recibe el mensaje ya está jugando antes de entrar.
-function textoParaCompartir(dia, res, enlace, afirmacion, racha = 1) {
+function textoParaCompartir(dia, res, enlace, afirmacion, racha = 1, superados = null) {
   const icono = (j) =>
     j.estado === "tiempo" ? "⏱️" : j.nivel === 3 ? (j.estado === "bien" ? "🔥" : "💀") : j.estado === "bien" ? "✅" : "❌";
-  return `Mano al fuego, día ${dia}\n${res.jugadas.map(icono).join("")}\n${res.puntos} puntos: ${perfil(res)[0]}${racha > 1 ? `\nRacha: ${racha} días` : ""}\n\n¿Verdad o mentira? «${afirmacion.replace(/\.$/, "")}»\n¿Pondrías la mano en el fuego? ${enlace}#${codificarReto(dia, res.puntos)}`;
+  return `Mano al fuego, día ${dia}\n${res.jugadas.map(icono).join("")}\n${res.puntos} puntos: ${perfil(res)[0]}${superados === null ? "" : `\nSuperé al ${superados} % de los jugadores`}${racha > 1 ? `\nRacha: ${racha} días` : ""}\n\n¿Verdad o mentira? «${afirmacion.replace(/\.$/, "")}»\n¿Pondrías la mano en el fuego? ${enlace}#${codificarReto(dia, res.puntos)}`;
 }
 
 // «reto-3-520» o «reto-3-m140» si los puntos son negativos.
@@ -60,6 +60,19 @@ function leerReto(hash) {
   if (!m) return null;
   const puntos = m[2] ? -m[3] : +m[3];
   return puntos > 700 || puntos < -1400 ? null : { dia: +m[1], puntos };
+}
+
+// Convierte la respuesta del servidor en porcentajes. Con pocos jugadores no dirían nada.
+const MINIMO = 10;
+function comparar({ total, superados, juradas }, res) {
+  if (total < MINIMO) return { faltan: MINIMO - total };
+  const mias = res.jugadas.map((j, i) => (j.estado === "bien" && j.nivel === 3 ? i : -1)).filter((i) => i >= 0);
+  const rara = mias.sort((a, b) => juradas[a] - juradas[b])[0];
+  return {
+    total,
+    superados: Math.round((100 * superados) / (total - 1)),
+    rara: rara === undefined ? null : { i: rara, porcentaje: Math.max(1, Math.round((100 * juradas[rara]) / total)) },
+  };
 }
 
 // La racha sigue viva si jugaste hoy o ayer.
@@ -80,4 +93,4 @@ function sumarAlHistorial(h, dia, res) {
 }
 
 if (typeof module !== "undefined")
-  module.exports = { NIVELES, numeroDeDia, calificar, resumir, perfil, textoParaCompartir, codificarReto, leerReto, sumarAlHistorial, rachaViva, diasDeArchivo };
+  module.exports = { NIVELES, numeroDeDia, calificar, resumir, perfil, textoParaCompartir, codificarReto, leerReto, sumarAlHistorial, rachaViva, diasDeArchivo, comparar };

@@ -89,6 +89,31 @@
     $("siguiente").focus({ preventScroll: true });
   }
 
+  // Guarda la partida con un identificador al azar, sin datos personales. Si no hay servidor, no se muestra nada.
+  async function registrar(p, res, mensaje) {
+    let { id } = leer("maf-jugador");
+    if (!id) guardar("maf-jugador", { id: (id = crypto.randomUUID()) });
+    let c;
+    try {
+      const r = await fetch("/api/partida", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dia: p.dia, jugador: id, respuestas: p.respuestas }),
+      });
+      if (!r.ok) return;
+      c = comparar(await r.json(), res);
+    } catch { return; }
+    if (p !== partida || !final) return;
+    $("mundo").hidden = false;
+    if (c.faltan) {
+      $("mundo-n").textContent = "Eres de los primeros de hoy";
+      $("mundo-t").textContent = `Podrás compararte cuando jueguen ${c.faltan} más. Vuelve luego o reta a alguien.`;
+      return;
+    }
+    $("mundo-n").textContent = `Superaste al ${c.superados} % de ${c.total} jugadores`;
+    $("mundo-t").textContent = c.rara ? `Solo el ${c.rara.porcentaje} % juró esta y acertó: «${reto[c.rara.i][0]}»` : "Hoy no acertaste ninguna jurada. Ahí está la gloria.";
+    $("copia").value = mensaje(c.superados);
+  }
+
   function terminar() {
     const res = resumir(partida.respuestas, reto);
     const pasadas = leer("maf-archivo");
@@ -134,7 +159,10 @@
     }).join("");
     $("repaso").innerHTML = res.jugadas.map((j, i) =>
       `<li><div class="linea"><span>${reto[i][0]}</span><span class="num">${signo(j.puntos)}</span></div><p>${reto[i][1] ? "Verdad" : "Mentira"}. ${reto[i][2]}</p></li>`).join("");
-    $("copia").value = textoParaCompartir(partida.dia, res, document.querySelector("[name=enlace-juego]").content || location.href.split("#")[0], reto[3][0], h.racha);
+    const mensaje = (superados) => textoParaCompartir(partida.dia, res, document.querySelector("[name=enlace-juego]").content || location.href.split("#")[0], reto[3][0], h.racha, superados);
+    $("copia").value = mensaje(null);
+    $("mundo").hidden = true;
+    if (!partida.archivo) registrar(partida, res, mensaje);
     mostrar("final");
     scrollTo(0, 0);
     tic();

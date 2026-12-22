@@ -68,3 +68,10 @@ test("el mensaje invita a jugar sin revelar la respuesta", () => {
   eq.ok(t.includes("¿Verdad o mentira? «Cleopatra") && t.includes("Racha: 3 días") && t.includes("https://x/#reto-2-"));
   eq.ok(!t.includes(RETOS[1][3][2]));
 });
+test("la comparación espera a tener jugadores y elige tu jurada más rara", () => {
+  const res = R.resumir([-3, 3, 1, 3, 0, 0, 0], RETOS[0].map((x, i) => [x[0], [false, true, true, true][i] ?? true]));
+  const d = { total: 101, superados: 72, juradas: [50, 4, 0, 9, 0, 0, 0] };
+  eq.deepEqual(R.comparar({ ...d, total: 3 }, res), { faltan: 7 });
+  eq.deepEqual(R.comparar(d, res), { total: 101, superados: 72, rara: { i: 1, porcentaje: 4 } });
+  eq.equal(R.comparar(d, R.resumir([0, 0, 0, 0, 0, 0, 0], RETOS[0])).rara, null);
+});

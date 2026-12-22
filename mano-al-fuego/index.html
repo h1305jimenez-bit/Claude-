@@ -63,6 +63,7 @@ h2{font-size:clamp(25px,6.4vw,36px);line-height:1.1;margin:0;text-align:center;t
 .medidor{display:grid;grid-template-columns:8.2em 1fr 7.4em;gap:10px;align-items:center;font-size:15px;margin-top:8px}
 .medidor div{height:16px;border-radius:9px;background:#efd6ab;overflow:hidden}.medidor i{display:block;height:100%;background:var(--rojo)}
 .pista{height:22px;border-radius:12px;background:#efd6ab;overflow:hidden;margin-bottom:6px}.pista i{display:block;height:100%;border-radius:12px;background:linear-gradient(90deg,var(--sol),var(--rojo));transition:width .8s}
+#mundo{background:var(--tinta);color:var(--crema);border-radius:14px;padding:14px 16px}#mundo-n{font-size:27px;line-height:1.1;margin-bottom:4px}
 #avance{font-weight:700}#archivo .fila{margin-top:8px}#archivo button{flex:1 1 130px;background:#ffe0a0}#archivo small{display:block;font:700 14px Figtree,sans-serif;margin-top:3px}
 h3{font:700 18px Figtree,sans-serif;margin:8px 0 0}
 #repaso{margin:0;padding:0;list-style:none}#repaso li{padding:11px 0;border-top:2px solid #efd6ab}
@@ -121,6 +122,7 @@ h3{font:700 18px Figtree,sans-serif;margin:8px 0 0}
         <p id="duelo" hidden></p>
         <div id="meta"><div class="pista"><i></i></div><p id="meta-t"></p></div>
         <button id="volver" hidden>Volver al reto de hoy</button>
+        <div id="mundo" hidden><p class="num" id="mundo-n"></p><p id="mundo-t"></p></div>
         <button id="compartir">Copiar resultado y retar</button>
         <textarea id="copia" rows="5" readonly hidden aria-label="Resultado para copiar"></textarea>
         <div class="fila"><div class="dato"><span class="num" id="racha"></span><span id="racha-t"></span></div>
